@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sci-hand",
+  "pages_build_output_dir": "./dist/pages",
+  "compatibility_date": "2026-11-12",
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "YOUR_KV_NAMESPACE_ID" }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sci-hand",
+      "database_id": "YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
