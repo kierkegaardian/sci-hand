@@ -72,3 +72,19 @@ their original terms. New policy does not retroactively change those terms.
 - https://foldingathome.org/faq/how-it-works/
 - https://github.com/google-deepmind/alphafold
 - https://deepmind.google/blog/predicting-the-past-with-ithaca/
+
+## Publication integrity checks
+
+Use the paper queue for independent checks of open publications. Keep volunteer
+instructions neutral and specific enough that two readers will check the same
+claim. Verify the source link, table or figure, any corrections, resource needs
+and public access before opening a proposal. A volunteer can use only a browser
+and calculator. Every submission should identify the source location, show
+reproducible steps, disclose tools and explain alternatives or limits.
+Consistent results, differences explained and honest uncertainty all count.
+No one should infer fraud or identify a suspect from a discrepancy.
+The site keeps these reports private even after a decision.
+
+Practice examples adapt a [published correction](https://doi.org/10.1371/journal.pone.0131953)
+and a [retraction notice](https://doi.org/10.1371/journal.pone.0199803).
+Practice answers do not enter the evidence database.

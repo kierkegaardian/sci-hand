@@ -1,3 +1,4 @@
+import { readPapers, writePapers } from './papers.ts';
 import type { Context, Env, User } from './types.ts';
 import { auth, requireUser, sessionKey, user } from './auth.ts';
 import { assert, body, bytes, counted, hash, HttpError, id, json, network, now, rate, text } from './http.ts';
@@ -90,6 +91,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return auth(request, env.DB, authAction);
   }
   if (request.method === 'GET') {
+    if (path.startsWith('/api/papers')) return readPapers(env.DB, await user(request, env.DB), path);
     if (path === '/api/research') return json({fields: researchFields, workTypes, rule: researchRule});
     if (path === '/api/tasks') return catalogue(env.DB);
     const match = path.match(/^\/api\/tasks\/([a-f0-9-]+)(\/export)?$/);
@@ -120,6 +122,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     const data = await body(request, /^\/api\/(projects|pieces)\//.test(path) ? 600000 : 60000);
     // A form can arrive slowly. Check again, in case the person signed out or recovered the account meanwhile.
     const actor = await requireUser(request, env.DB);
+    if (path.startsWith('/api/papers')) return writePapers(env.DB, actor, path, data);
     const changed = await changeProjects(request, env, actor, path, data);
     if (changed) return changed;
     if (path === '/api/profile') return saveProfile(env.DB, actor, data);

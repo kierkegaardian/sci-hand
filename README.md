@@ -1,5 +1,11 @@
 # Sci-Hand
 
+[Check published science](https://sci-hand.pages.dev/#papers) for free.
+Practice without signing in, reserve a paper check with a free account, and
+send evidence privately. Use a calculator, an AI chat or a connected agent.
+[Submit a paper](https://sci-hand.pages.dev/#import) to review volunteer work.
+See [paper checks](docs/projects-and-agents.md#private-paper-checks).
+
 Ask a research question in plain language. Your own AI agent plans the work, does it
 piece by piece and submits evidence. You decide what holds up.
 

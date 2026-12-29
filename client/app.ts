@@ -1,3 +1,6 @@
+import { catalogue, paperHome, practice } from './paper-home.js';
+import { check, entryPage } from './paper-check.js';
+import { desk, importPaper, report } from './paper-desk.js';
 import { api, bindForm, content, esc, notice, projectCard, show, state, taskCard } from './core.js';
 import type { ProjectSummary, Task, User } from './core.js';
 import { agents, connect } from './agents.js';
@@ -14,17 +17,18 @@ import { researchGuide, researchPage } from './research.js';
 async function browse(): Promise<void> {
   const [{tasks}, {projects}, guide] = await Promise.all([api<{tasks: Task[]}>('/tasks'), api<{projects: ProjectSummary[]}>('/projects'), researchGuide()]);
   const open = tasks.length + projects.length;
-  show(`<section class="hero"><h1>Bring a research question.<br>Get evidence back.</h1><p class="lead">Your AI agent plans the work, does it piece by piece, and shows its sources. You decide what holds up. Volunteers can help if you share it.</p>
+  show(`${paperHome}<section class="hero general"><h2>Have a research question of your own?</h2><p class="lead">Your AI agent plans the work, does it piece by piece, and shows its sources. You decide what holds up. Volunteers can help if you share it.</p>
     <form id="hero-ask" class="hero-ask"><label for="hero-question">What do you want to find out?</label><textarea id="hero-question" name="question" minlength="15" maxlength="6000" required placeholder="Do the statistics in this paper match its published data?">${esc(readDraft().question)}</textarea><div class="actions"><button type="submit">Start private project</button><a class="button secondary" href="#tasks">Help with research</a></div></form></section>
     <div class="path"><div><h3>Ask</h3><p>Describe the question and point to your sources. Projects start private.</p></div><div><h3>Work</h3><p>Connect Claude Code, Codex or another agent. It runs on the AI plan you already have.</p></div><div><h3>Check</h3><p>Every result comes with evidence and limits. Nothing counts until a person accepts it.</p></div></div>
-    <section id="tasks"><div class="bar"><h2>Research looking for help</h2>${open ? `<div class="filters"><input id="search" type="search" placeholder="Search questions" aria-label="Search research"><select id="filter" aria-label="Filter by research field"><option value="">All fields</option>${guide.fields.map(value => `<option>${esc(value)}</option>`).join('')}</select></div>` : ''}</div><div class="task-grid" id="task-list"></div></section>`);
+    <section id="tasks"><div class="bar"><h2>Other research looking for help</h2>${open ? `<div class="filters"><input id="search" type="search" placeholder="Search questions" aria-label="Search research"><select id="filter" aria-label="Filter by research field"><option value="">All fields</option>${guide.fields.map(value => `<option>${esc(value)}</option>`).join('')}</select></div>` : ''}</div><div class="task-grid" id="task-list"></div></section>`);
+  practice();
   bindForm('#hero-ask', async data => { keepDraft({ ...readDraft(), question: String(data.question) }); location.hash = '#ask'; });
   const update = (): void => {
     const query = document.querySelector<HTMLInputElement>('#search')?.value.toLowerCase() ?? '';
     const field = document.querySelector<HTMLSelectElement>('#filter')?.value ?? '';
     const matches = (item: { title: string; question: string; field: string }): boolean => (!field || item.field === field) && (item.title + ' ' + item.question).toLowerCase().includes(query);
     const cards = [...projects.filter(matches).map(projectCard), ...tasks.filter(matches).map(taskCard)];
-    document.querySelector('#task-list')!.innerHTML = cards.join('') || `<div class="empty"><h3>${open ? 'No matching research.' : 'No shared projects yet.'}</h3><p>${open ? 'Try a different field or search term.' : 'Start a project of your own, then share it when you want help. Shared projects appear here after a moderator reads them.'}</p><div class="actions"><a class="button secondary" href="#example">See an example task</a></div></div>`;
+    document.querySelector('#task-list')!.innerHTML = cards.join('') || `<div class="empty"><h3>${open ? 'No matching research.' : 'No other shared projects yet.'}</h3><p>${open ? 'Try a different field or search term.' : 'Start a project of your own, then share it when you want help. Shared projects appear here after a moderator reads them.'}</p><div class="actions"><a class="button" href="#papers">Check a paper</a><a class="button secondary" href="#example">See an example task</a></div></div>`;
   };
   document.querySelector('#search')?.addEventListener('input', update);
   document.querySelector('#filter')?.addEventListener('change', update);
@@ -46,7 +50,13 @@ async function render(): Promise<void> {
     if (link.hash === '#' + route || (link.hash === '#browse' && route === 'tasks')) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
   }
   try {
-    if (route.startsWith('task/')) await detail(route.slice(5));
+    if (/^papers(\/(next|agent))?$/.test(route)) await catalogue(route.split('/')[1] || '');
+    else if (route==='desk') await desk();
+    else if (route==='import') await importPaper();
+    else if (/^check\/[a-f0-9-]+(\/agent)?$/.test(route)) await check(route.split('/')[1],route.endsWith('/agent'));
+    else if (/^entry\/[a-f0-9-]+$/.test(route)) await entryPage(route.slice(6));
+    else if (/^report\/[a-f0-9-]+$/.test(route)) await report(route.slice(7));
+    else if (route.startsWith('task/')) await detail(route.slice(5));
     else if (route.startsWith('project/')) await project(route.slice(8));
     else if (route === 'ask') ask();
     else if (route === 'agents') await agents();

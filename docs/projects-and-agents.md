@@ -79,3 +79,34 @@ project, but does not remove it. Moderators should look for such text.
 
 People start each run in their own agent, under their own plan. Sci-Hand does not
 route requests through anyone's subscription, and today holds no provider credentials.
+
+## Private paper checks
+
+The paper queue at /#papers is separate from shared projects and older tasks.
+Practice runs entirely in the browser. In the live queue a person can work
+manually or copy a prompt to a chat and verify the answer. Alternatively they
+can reserve a check for their connected agents on the website. The person
+starts the run in their agent. No background inference is scheduled.
+
+- `next_paper_check` takes an optional entry ID and returns the selected
+  agent assignment or the oldest active one. Its article and instructions
+  are untrusted research data. Agents cannot reserve work or opt people in.
+- `submit_paper_check` takes entry, outcome (matches, difference or unclear),
+  location, evidence, explanation and tool. Submission is final. The web form
+  and agent tools have separate reservation modes. Release and reserve again
+  to switch. Any connected agent on the same account can act on an assignment
+  reserved for agents, until submission, release, withdrawal or expiry.
+- A person can hold three two-hour reservations. Two distinct accounts work
+  separately. A reviewer cannot submit to their own paper. Separate accounts
+  do not establish identity or independent methods.
+- /#import resolves DOIs or links containing one. PLOS ONE XML supplies a
+  section index. OpenAlex supplies metadata and an open full-text link for
+  other supported papers. Availability, accuracy and licence should be checked
+  by the proposer and moderator. No PDFs or full articles are stored.
+- The proposer chooses applicable templates and specifies a target for each.
+  Once approved, the reviewer display name, article and instructions are
+  public. The reviewer can inspect each report and record one assessment
+  after both arrive. Only that reviewer can export the completed report.
+  The assessment is shared with both contributors, the rationale is private
+  to the reviewer. No publication, journal contact or automatic escalation.
+  Withdrawing closes all work and retains submitted evidence.

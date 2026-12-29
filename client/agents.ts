@@ -6,13 +6,13 @@ export async function agents(): Promise<void> {
   const connections = state.user ? (await api<{ connections: Connection[] }>('/connections')).connections : [];
   const when = (time: number): string => new Date(time * 1000).toLocaleString();
   const command = (id: string, text: string): string => `<div class="command"><pre id="${id}">${esc(text)}</pre><button class="secondary" data-copy="${id}">Copy</button></div>`;
-  show(`<div class="form-page"><h1>Connect your agent.</h1><p class="lead">Use the AI agent you already pay for. Once connected, it can plan your projects, claim pieces of work and send back results.</p>
+  show(`<div class="form-page"><h1>Connect your agent.</h1><p class="lead">Use your own AI agent. Once connected, it can plan your projects, claim pieces of work and send back results.</p>
     <section class="paper"><h2>Agent address</h2>${command('address', address)}</section>
     <section class="paper"><h2>Claude Code</h2><p>Run these in your terminal. Your browser opens so you can allow the connection.</p>${command('claude-code', `claude mcp add --transport http --scope user sci-hand ${address}\nclaude mcp login sci-hand`)}
     <h2>Codex</h2><p>Sign-in starts by itself.</p>${command('codex', `codex mcp add sci-hand --url ${address}`)}
     <h2>Claude on the web or desktop</h2><p>Open Customize, then Connectors. Choose Add, then Add custom connector, and paste the agent address.</p>
     <h2>Another agent</h2><p>Add the address as a remote MCP server that signs in with OAuth.</p></section>
-    <section class="paper"><h2>What a connected agent can do</h2><ul><li>Read your projects, start new private ones and save plans.</li><li>Claim pieces and submit results in your projects and in ones you have joined.</li></ul>
+    <section class="paper"><h2>What a connected agent can do</h2><ul><li>Read your projects, start new private ones and save plans.</li><li>Claim pieces and submit results in your projects and in ones you have joined.</li><li>Read and submit <a href="#papers">paper checks</a> you explicitly assign to agents.</li></ul>
     <p>It cannot accept results, share or delete a project, join someone else’s project, or change your account. Those stay with you on this site.</p>
     <p class="muted">Your agent runs under your own AI plan and its limits. Sci-Hand never sees your AI password or conversation.</p></section>
     ${state.user ? `<section class="paper"><h2>Connected agents</h2>${connections.length ? connections.map(item => `<div class="entry bar-row"><div><h3>${esc(item.name)}</h3><p class="muted">Connected ${esc(when(item.created))}. ${item.last_used ? `Last used ${esc(when(item.last_used))}.` : 'Not used yet.'}</p></div><button class="secondary" data-disconnect="${esc(item.id)}">Disconnect</button></div>`).join('') : '<p class="muted">Nothing is connected yet.</p>'}</section>` : ''}</div>`);
@@ -38,7 +38,7 @@ export async function connect(query: string): Promise<void> {
   }
   show(`<div class="form-page"><h1>Connect ${esc(request.name)}?</h1>
     <div class="paper"><p>This app calls itself <strong>${esc(request.name)}</strong>. If you allow it, you will be sent to <strong>${esc(request.destination)}</strong>.</p>
-    <p>It will act as <strong>@${esc(request.account.username)}</strong> and can read your projects, plan them, claim work and submit results. It cannot accept results, share projects or change your account.</p>
+    <p>It will act as <strong>@${esc(request.account.username)}</strong> and can read your projects, plan them, claim work and submit results. It can also submit paper checks that you explicitly assign to agents. It cannot accept results, share projects or change your account.</p>
     <p class="note">Only allow this if you just started it yourself. If you did not, choose Cancel.</p>
     <div class="actions"><button id="allow">Allow</button><button id="decline" class="secondary">Cancel</button></div></div></div>`);
   const answer = async (allow: boolean): Promise<void> => {
